@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>সুরি এল্ডার হেল্প — Suri Elder Help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<style>
+  :root{
+    --bg:#FBF6EE;
+    --ink:#2B2620;
+    --trust:#1F3A5F;
+    --trust-dark:#152a45;
+    --earth:#B5451B;
+    --earth-dark:#8f3714;
+    --marigold:#E8A33D;
+    --card:#F1E7D5;
+    --card-line:#ddcdae;
+    --green:#3C7A4B;
+    --danger:#B5451B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Hind Siliguri', sans-serif;
+    font-size:18px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{ font-family:'Tiro Bangla', serif; }
+  .wrap{ max-width:560px; margin:0 auto; padding:0 0 60px; min-height:100vh; }
+  header.top{
+    background:var(--trust); color:#fdf8ee;
+    padding:22px 20px 26px; position:relative; overflow:hidden;
+  }
+  header.top h1{ font-size:26px; margin:0 0 4px; letter-spacing:.3px; }
+  header.top p{ margin:0; font-size:15px; opacity:.85; }
+  .alpona{ height:14px; width:100%; display:block; }
+  .alpona svg{ width:100%; height:100%; display:block; }
+  main{ padding:20px; }
+  .card{
+    background:var(--card); border:1px solid var(--card-line);
+    border-radius:16px; padding:18px; margin-bottom:16px;
+  }
+  label{ display:block; font-weight:600; margin-bottom:8px; font-size:16px; }
+  textarea, input[type=text], input[type=tel], select{
+    width:100%; font-family:inherit; font-size:17px; padding:14px;
+    border-radius:12px; border:1.5px solid var(--card-line);
+    background:#fff; color:var(--ink); margin-bottom:14px;
+  }
+  textarea{ min-height:110px; resize:vertical; }
+  textarea:focus, input:focus, select:focus{ outline:3px solid var(--marigold); outline-offset:1px; border-color:var(--trust); }
+  .voice-row{ display:flex; gap:10px; margin:-8px 0 14px; }
+  button{ font-family:inherit; cursor:pointer; border:none; }
+  .btn-primary{
+    width:100%; background:var(--earth); color:#fff; font-size:18px; font-weight:700;
+    padding:16px; border-radius:14px; margin-top:4px;
+  }
+  .btn-primary:active{ background:var(--earth-dark); }
+  .btn-secondary{
+    background:var(--trust); color:#fff; font-size:15px; font-weight:600;
+    padding:12px 16px; border-radius:12px;
+  }
+  .btn-ghost{
+    background:transparent; color:var(--trust); font-size:15px; font-weight:600;
+    padding:10px 14px; border-radius:10px; border:1.5px solid var(--trust);
+  }
+  .mic-btn{
+    flex:0 0 auto; background:var(--trust); color:#fff; width:52px; height:52px;
+    border-radius:50%; font-size:20px; display:flex; align-items:center; justify-content:center;
+  }
+  .mic-btn.listening{ background:var(--earth); animation:pulse 1.2s infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(181,69,27,.5);} 70%{box-shadow:0 0 0 14px rgba(181,69,27,0);} 100%{box-shadow:0 0 0 0 rgba(181,69,27,0);} }
+  .radio-group{ display:flex; gap:10px; margin-bottom:14px; }
+  .radio-group label{
+    flex:1; margin:0; text-align:center; font-weight:500; font-size:15px;
+    border:1.5px solid var(--card-line); border-radius:12px; padding:12px 6px; background:#fff; cursor:pointer;
+  }
+  .radio-group input{ display:none; }
+  .radio-group input:checked + span{ color:var(--trust); font-weight:700; }
+  .radio-group label.checked{ border-color:var(--trust); background:#eaf0f6; }
+  .fee-box{
+    background:#fff; border:1.5px dashed var(--trust); border-radius:14px; padding:16px; margin:10px 0 16px;
+  }
+  .fee-row{ display:flex; justify-content:space-between; font-size:16px; padding:4px 0; }
+  .fee-row.total{ font-weight:700; font-size:18px; border-top:1px solid var(--card-line); margin-top:6px; padding-top:10px; color:var(--trust); }
+  .note{ font-size:14px; color:#6b5f4d; margin-top:2px; }
+  .warn{
+    background:#fdeee6; border:1px solid var(--earth); color:var(--earth-dark);
+    padding:14px; border-radius:12px; font-size:15px; margin-bottom:14px;
+  }
+  .status-track{ list-style:none; padding:0; margin:0; }
+  .status-track li{ padding:10px 0 10px 34px; position:relative; font-size:16px; }
+  .status-track li::before{
+    content:''; position:absolute; left:6px; top:16px; width:12px; height:12px; border-radius:50%;
+    background:var(--card-line);
+  }
+  .status-track li.done::before{ background:var(--green); }
+  .status-track li.current::before{ background:var(--marigold); box-shadow:0 0 0 4px rgba(232,163,61,.35); }
+  .status-track li::after{
+    content:''; position:absolute; left:11px; top:28px; bottom:-10px; width:2px; background:var(--card-line);
+  }
+  .status-track li:last-child::after{ display:none; }
+  .status-track li.done::after{ background:var(--green); }
+  .footer-links{ text-align:center; margin-top:18px; }
+  .footer-links a{ color:var(--trust); font-size:13px; text-decoration:underline; cursor:pointer; }
+  /* Admin */
+  .admin-header{ display:flex; justify-content:space-between; align-items:center; }
+  .req-item{
+    background:#fff; border:2.5px solid var(--earth); border-radius:14px; padding:16px; margin-bottom:20px;
+    box-shadow:0 3px 10px rgba(43,38,32,0.10);
+  }
+  .req-item .top-row{ display:flex; justify-content:space-between; gap:8px; font-size:14px; color:#6b5f4d; }
+  .tag{ display:inline-block; padding:3px 10px; border-radius:20px; font-size:12.5px; font-weight:700; }
+  .tag.New{ background:#e8e0f0; color:#5a3b8a; }
+  .tag.Accepted{ background:#dfe9f5; color:var(--trust); }
+  .tag.Assigned{ background:#fdf0d8; color:#8a6a1f; }
+  .tag.OnTheWay{ background:#fde7d2; color:var(--earth-dark); }
+  .tag.Working{ background:#e2f0e5; color:var(--green); }
+  .tag.Completed{ background:#dcefe1; color:#22633a; }
+  .tag.Cancelled{ background:#f4dede; color:#8a2c2c; }
+  select.status-select{ margin-bottom:0; }
+  .helper-chip{
+    display:inline-flex; align-items:center; gap:6px; background:#eef3f8; border-radius:20px;
+    padding:5px 12px; font-size:13.5px; margin:3px 4px 3px 0;
+  }
+  .tabs{ display:flex; gap:8px; margin-bottom:16px; }
+  .tabs button{ flex:1; padding:12px; border-radius:12px; font-weight:700; background:#eee2ca; color:var(--ink); }
+  .tabs button.active{ background:var(--trust); color:#fff; }
+  hr.soft{ border:none; border-top:1px solid var(--card-line); margin:16px 0; }
+  small.hint{ display:block; color:#7a6d59; margin-top:-8px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- Firebase setup ----------
+   Fill this in with YOUR project's config from:
+   Firebase Console → Project settings → Your apps → (</>) Web app
+   Until you do, the app shows a setup-needed screen instead of crashing. */
+const firebaseConfig = {
+  apiKey: "AIzaSyBeS5geEWlkTTCm_-OQ3wnktPY7zQ0Lv_s",
+  authDomain: "suri-elder-help.firebaseapp.com",
+  projectId: "suri-elder-help",
+  storageBucket: "suri-elder-help.firebasestorage.app",
+  messagingSenderId: "208073888339",
+  appId: "1:208073888339:web:8d8054c8a3de7baa83eca6"
+};
+const FIREBASE_CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
+let db = null, auth = null;
+if(FIREBASE_CONFIGURED){
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  auth = firebase.auth();
+  try{ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){ /* fine if unsupported */ }
+}
+function shareApp(){
+  const shareData = {
+    title: 'Suri Elder Help',
+    text: 'সুরি এলাকার বয়স্ক মানুষদের জন্য সহজে সাহায্য পাওয়ার একটি সেবা — Suri Elder Help। প্রয়োজন লিখুন, আমরা পারিশ্রমিকের বিনিময়ে কাজ করে দেব। 📞 9832899309',
+    url: window.location.origin + window.location.pathname
+  };
+  if(navigator.share){
+    navigator.share(shareData).catch(()=>{});
+  } else {
+    const msg = encodeURIComponent(shareData.text + '\n' + shareData.url);
+    window.open('https://wa.me/?text=' + msg, '_blank');
+  }
+}
+
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function parseBnNumber(s){
+  if(!s || !s.trim()) return null;
+  const en = s.trim().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const n = parseFloat(en);
+  return isNaN(n) ? null : Math.round(n);
+}
+
+/* ---------- fee / request analysis (simple rule-based, MVP mock) ---------- */
+const PRICE_TABLE = { 'চাল':60, 'আলু':25, 'মাছ':220, 'সবজি':45, 'ডিম':7, 'তেল':160, 'ডাল':110 };
+
+function extractQty(text, word){
+  const re = new RegExp('([0-9০-৯]+(?:\\.[0-9]+)?)\\s*(?:কেজি|কে জি|kg)?\\s*' + word);
+  const m = text.match(re);
+  if(!m) return null;
+  const bn2en = s => s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  return parseFloat(bn2en(m[1])) || 1;
+}
+
+function analyzeRequest(text){
+  const t = text.trim();
+  const has = (arr) => arr.some(w => t.includes(w));
+
+  if(has(['জল','পানি']) && has(['জার','জারের','লিটার'])){
+    return { category:'পানীয় জল সরবরাহ', serviceFee:50, productLabel:'জলের জার (আনুমানিক)', productEstimate:40, needsMoreInfo:false };
+  }
+  if(has(['বাজার','কিনে','চাল','আলু','মাছ','সবজি','মুদি','ডিম','তেল','ডাল'])){
+    let product = 0; let found = false;
+    for(const item in PRICE_TABLE){
+      if(t.includes(item)){
+        const qty = extractQty(t, item) || 1;
+        product += qty * PRICE_TABLE[item];
+        found = true;
+      }
+    }
+    if(!found){
+      return { category:'বাজার / মুদিখানা', serviceFee:null, productLabel:null, productEstimate:null, needsMoreInfo:true,
+        infoPrompt:'কোন কোন জিনিস কতটা পরিমাণে লাগবে, একটু বিস্তারিত লিখুন (যেমন: ২ কেজি চাল, ১ কেজি আলু)।' };
+    }
+    return { category:'বাজার / মুদিখানা', serviceFee:40, productLabel:'পণ্যের আনুমানিক মূল্য', productEstimate:Math.round(product), needsMoreInfo:false };
+  }
+  if(has(['ওষুধ','মেডিসিন','ফার্মেসি','ঔষধ'])){
+    return { category:'ওষুধ সংগ্রহ', serviceFee:40, productLabel:'ওষুধের মূল্য', productEstimate:null,
+      needsMoreInfo:false, note:'ওষুধের প্রকৃত মূল্য ফার্মেসি থেকে সংগ্রহের সময় জানানো হবে। দয়া করে প্রেসক্রিপশনের ছবি সঙ্গে রাখুন।' };
+  }
+  if(has(['হাসপাতাল','ডাক্তার','চেকআপ','ক্লিনিক'])){
+    const long = has(['সারাদিন','পুরো দিন','সারা দিন']);
+    return { category:'হাসপাতাল সহায়তা (যাতায়াত/সঙ্গ)', serviceFee: long?150:100, productLabel:null, productEstimate:null,
+      needsMoreInfo:false, note:'এই সহায়তা শুধুমাত্র যাতায়াত ও সঙ্গ দেওয়ার জন্য — কোনো চিকিৎসা বা মেডিক্যাল পরামর্শ প্রদান করা হবে না।' };
+  }
+  if(has(['বিল','জমা','পেমেন্ট','বিদ্যুৎ','জল কর'])){
+    return { category:'বিল জমা', serviceFee:30, productLabel:null, productEstimate:null, needsMoreInfo:false };
+  }
+  return { category:'অন্যান্য', serviceFee:null, productLabel:null, productEstimate:null, needsMoreInfo:true,
+    infoPrompt:'কাজের ধরন সম্পর্কে আরও বিস্তারিত লিখুন — কী করতে হবে, কোথায় যেতে হবে, এবং কত সময় লাগতে পারে।' };
+}
+
+const SURI_KEYWORDS = ['সুরি','suri','Suri'];
+const ADMIN_CONTACT_NUMBER = '9832899309';
+
+/* ---------- status flow ---------- */
+const STATUS_STEPS = ['New','Accepted','Assigned','OnTheWay','Working','Completed'];
+const STATUS_LABEL = { New:'অনুরোধ গৃহীত হয়েছে', Accepted:'অনুরোধ গ্রহণ করা হয়েছে', Assigned:'সহায়ক নির্ধারিত হয়েছে',
+  OnTheWay:'সহায়ক রওনা দিয়েছেন', Working:'কাজ চলছে', Completed:'কাজ সম্পন্ন হয়েছে', Cancelled:'বাতিল হয়েছে' };
+
+/* ================= APP STATE ================= */
+let view = 'home'; // register | home | submitted | track | helper | admin-login | admin
+let customerProfile = null; // saved name/mobile/customerType/locationZone/address, for auto-fill
+let form = { name:'', mobile:'', customerType:'Elderly', locationZone:'suri', address:'', text:'', preferred:'' };
+let analysis = null;
+let listening = false;
+let lastSubmittedId = null;
+let trackMobile = '';
+let trackResult = null;
+let helperDirectory = [];
+let helperSelectedId = null;
+let helperPasswordInput = '';
+let helperInfo = null;
+let helperResult = null;
+let adminAuthed = false;
+let adminTab = 'requests';
+let adminReqFilter = 'new';
+let requests = [];
+let helpers = [];
+let newHelper = { name:'', mobile:'', photoUrl:'', address:'', password:'' };
+let unsubRequests = null;
+let unsubHelpers = null;
+let unsubTrack = null;
+let unsubHelperView = null;
+let analyzeDebounceTimer = null;
+
+const root = document.getElementById('app');
+
+function esc(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderSetupNeeded(){
+  return `
+  <div class="wrap">
+    <header class="top"><h1>সেটআপ প্রয়োজন</h1><p>Firebase config এখনো যোগ করা হয়নি</p></header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <p>এই ফাইলটা কাজ করার আগে কোডের উপরের দিকে <b>firebaseConfig</b> অংশে আপনার নিজের Firebase project-এর তথ্য বসাতে হবে।</p>
+        <p class="note">Firebase Console → Project settings → Your apps → Web app (&lt;/&gt;) থেকে config object কপি করুন, তারপর ফাইলের &lt;script&gt; ট্যাগের শুরুতে <b>firebaseConfig</b> object-এ বসিয়ে দিন।</p>
+        <p class="note">Firestore Database ও Authentication (Email/Password) enable করা আছে কিনা, এবং Authentication-এ একটা admin user (email/password) তৈরি করা আছে কিনা যাচাই করুন।</p>
+      </div>
+    </main>
+  </div>`;
+}
+
+/* ================= RENDER ================= */
+function render(){
+  // Preserve focus + cursor position across re-renders (needed for live auto-analysis while typing)
+  const active = document.activeElement;
+  let focusInfo = null;
+  if(active && root.contains(active) && (active.tagName==='TEXTAREA' || active.tagName==='INPUT') && active.id){
+    focusInfo = { id: active.id, start: active.selectionStart, end: active.selectionEnd };
+  }
+
+  if(!FIREBASE_CONFIGURED){ root.innerHTML = renderSetupNeeded(); return; }
+  if(view === 'register') root.innerHTML = renderRegister();
+  else if(view === 'home') root.innerHTML = renderHome();
+  else if(view === 'submitted') root.innerHTML = renderSubmitted();
+  else if(view === 'track') root.innerHTML = renderTrack();
+  else if(view === 'helper') root.innerHTML = renderHelper();
+  else if(view === 'admin-login') root.innerHTML = renderAdminLogin();
+  else if(view === 'admin') root.innerHTML = renderAdmin();
+  attachHandlers();
+
+  if(focusInfo){
+    const el = document.getElementById(focusInfo.id);
+    if(el){
+      el.focus();
+      try{ el.setSelectionRange(focusInfo.start, focusInfo.end); }catch(e){ /* some input types don't support this */ }
+    }
+  }
+}
+
+function alponaDivider(color){
+  return `<div class="alpona"><svg viewBox="0 0 400 14" preserveAspectRatio="none">
+    <path d="M0,7 Q10,0 20,7 T40,7 T60,7 T80,7 T100,7 T120,7 T140,7 T160,7 T180,7 T200,7 T220,7 T240,7 T260,7 T280,7 T300,7 T320,7 T340,7 T360,7 T380,7 T400,7"
+      fill="none" stroke="${color}" stroke-width="2" opacity="0.55"/>
+  </svg></div>`;
+}
+
+function renderRegister(){
+  return `
+  <div class="wrap">
+    <header class="top">
+      <h1>Suri Elder Help</h1>
+      <p>শুরু করার আগে একবার নিজের তথ্য দিন — পরের বার থেকে আর নতুন করে লিখতে হবে না।</p>
+    </header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <label>কে অনুরোধ করবেন?</label>
+        <div class="radio-group" id="customerTypeGroup">
+          <label class="${form.customerType==='Elderly'?'checked':''}" data-val="Elderly"><input type="radio" name="ctype" ${form.customerType==='Elderly'?'checked':''}><span>বয়স্ক ব্যক্তি নিজে</span></label>
+          <label class="${form.customerType==='Family'?'checked':''}" data-val="Family"><input type="radio" name="ctype" ${form.customerType==='Family'?'checked':''}><span>পরিবারের সদস্য</span></label>
+        </div>
+
+        <label for="nameInput">নাম</label>
+        <input type="text" id="nameInput" value="${esc(form.name)}" placeholder="পুরো নাম">
+
+        <label for="mobileInput">মোবাইল নম্বর</label>
+        <input type="tel" id="mobileInput" value="${esc(form.mobile)}" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+
+        <label>আপনার এলাকা</label>
+        <select id="zoneSelect">
+          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সুরি, বীরভূম</option>
+          <option value="other" ${form.locationZone==='other'?'selected':''}>সুরির বাইরে</option>
+        </select>
+        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।</div>` : ''}
+
+        <label for="addressInput">সম্পূর্ণ ঠিকানা</label>
+        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সুরি">${esc(form.address)}</textarea>
+
+        <button class="btn-primary" id="registerBtn">এগিয়ে যান</button>
+      </div>
+    </main>
+  </div>`;
+}
+
+function renderHome(){
+  return `
+  <div class="wrap">
+    <header class="top">
+      <h1>Suri Elder Help</h1>
+      <p>আপনার প্রয়োজন লিখুন, আমরা পারিশ্রমিকের বিনিময়ে কাজ করে দেবো।</p>
+      <p style="margin-top:6px; font-weight:600;">📞 যোগাযোগ: <a href="tel:${ADMIN_CONTACT_NUMBER}" style="color:#fdf8ee;">${ADMIN_CONTACT_NUMBER}</a></p>
+    </header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <label for="reqText">আপনার কী সাহায্য দরকার?</label>
+        <textarea id="reqText" placeholder="এখানে নিজের ভাষায় লিখুন… যেমন: আমার বাড়িতে ২০ লিটার জলের একটি জার এনে দিতে হবে।">${esc(form.text)}</textarea>
+        <div class="voice-row">
+          <button type="button" class="mic-btn ${listening?'listening':''}" id="micBtn" aria-label="ভয়েস ইনপুট" style="flex:1; border-radius:12px; width:auto;">🎤 ভয়েস দিয়ে লিখুন</button>
+        </div>
+        <small class="hint" id="voiceHint"></small>
+        <div class="note" style="margin:-6px 0 14px;">অনুরোধ জমা দেওয়ার পর আমাদের প্রতিনিধি কাজের পারিশ্রমিক ঠিক করে জানাবেন।</div>
+
+        <label>কে অনুরোধ করছেন?</label>
+        <div class="radio-group" id="customerTypeGroup">
+          <label class="${form.customerType==='Elderly'?'checked':''}" data-val="Elderly"><input type="radio" name="ctype" ${form.customerType==='Elderly'?'checked':''}><span>বয়স্ক ব্যক্তি নিজে</span></label>
+          <label class="${form.customerType==='Family'?'checked':''}" data-val="Family"><input type="radio" name="ctype" ${form.customerType==='Family'?'checked':''}><span>পরিবারের সদস্য</span></label>
+        </div>
+
+        <label for="nameInput">নাম</label>
+        <input type="text" id="nameInput" value="${esc(form.name)}" placeholder="পুরো নাম">
+
+        <label for="mobileInput">মোবাইল নম্বর</label>
+        <input type="tel" id="mobileInput" value="${esc(form.mobile)}" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+
+        <label>আপনার এলাকা</label>
+        <select id="zoneSelect">
+          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সুরি, বীরভূম</option>
+          <option value="other" ${form.locationZone==='other'?'selected':''}>সুরির বাইরে</option>
+        </select>
+        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।</div>` : ''}
+
+        <label for="addressInput">সম্পূর্ণ ঠিকানা</label>
+        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সুরি">${esc(form.address)}</textarea>
+
+        <label for="preferredInput">পছন্দের দিন/সময় (ঐচ্ছিক)</label>
+        <input type="text" id="preferredInput" value="${esc(form.preferred)}" placeholder="যেমন: আগামীকাল সকাল ১০টা">
+
+        <button class="btn-primary" id="submitBtn">অনুরোধ পাঠান</button>
+      </div>
+    </main>
+    <div class="footer-links">
+      <a id="trackLink">আপনার অনুরোধের অবস্থা দেখুন</a> &nbsp;|&nbsp; <a id="editProfileLink">তথ্য পরিবর্তন করুন</a> &nbsp;|&nbsp; <a id="helperLink">সহায়ক</a> &nbsp;|&nbsp; <a id="adminLink">Admin</a> &nbsp;|&nbsp; <a id="shareLinkHome">📤 বন্ধুদের জানান</a>
+    </div>
+  </div>`;
+}
+
+function renderAnalysis(){
+  if(!analysis) return '';
+  if(analysis.needsMoreInfo){
+    return `<div class="fee-box"><div class="note" style="color:var(--earth-dark); font-weight:600;">এই কাজের পারিশ্রমিক নির্ধারণের জন্য আরও কিছু তথ্য প্রয়োজন।</div><div class="note">${esc(analysis.infoPrompt)}</div></div>`;
+  }
+  const total = (analysis.serviceFee||0) + (analysis.productEstimate||0);
+  return `<div class="fee-box">
+    <div class="fee-row"><span>কাজের ধরন</span><b>${esc(analysis.category)}</b></div>
+    ${analysis.productLabel ? `<div class="fee-row"><span>${esc(analysis.productLabel)}</span><span>≈ ₹${analysis.productEstimate}</span></div>` : ''}
+    <div class="fee-row"><span>সহায়কের পারিশ্রমিক</span><span>₹${analysis.serviceFee}</span></div>
+    <div class="fee-row total"><span>মোট আনুমানিক</span><span>₹${total}</span></div>
+    ${analysis.productLabel ? '<div class="note">পণ্যের দাম পরিবর্তনশীল হওয়ায় এটি আনুমানিক।</div>' : ''}
+    ${analysis.note ? `<div class="note">${esc(analysis.note)}</div>` : ''}
+  </div>`;
+}
+
+function renderSubmitted(){
+  return `
+  <div class="wrap">
+    <header class="top"><h1>ধন্যবাদ 🙏</h1><p>আপনার অনুরোধ গৃহীত হয়েছে</p></header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <p>আপনার অনুরোধ নম্বর: <b>${lastSubmittedId}</b></p>
+        <p>আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন। নিচে থেকে অবস্থা দেখতে পারবেন।</p>
+        <button class="btn-secondary" id="goTrack" style="width:100%">অনুরোধের অবস্থা দেখুন</button>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 10px;">আমাদের সেবা ভালো লাগলে বন্ধু বা প্রতিবেশীদের জানিয়ে দিন —</p>
+        <button class="btn-primary" id="shareLinkSubmitted" style="width:100%">📤 বন্ধু-পরিবারকে শেয়ার করুন</button>
+      </div>
+      <button class="btn-ghost" id="backHome" style="width:100%">নতুন অনুরোধ লিখুন</button>
+    </main>
+  </div>`;
+}
+
+function renderTrack(){
+  let statusHtml = '';
+  if(trackResult){
+    const req = trackResult;
+    const idx = STATUS_STEPS.indexOf(req.status);
+    statusHtml = `<div class="card">
+      <p><b>${esc(req.name)}</b> — ${esc(req.requestText.slice(0,60))}${req.requestText.length>60?'…':''}</p>
+      <ul class="status-track">
+        ${STATUS_STEPS.map((s,i)=>`<li class="${i<idx?'done':i===idx?'current':''}">${STATUS_LABEL[s]}</li>`).join('')}
+      </ul>
+      ${req.status==='Cancelled' ? `<div class="warn">এই অনুরোধ বাতিল করা হয়েছে।</div>`:''}
+      ${req.assignedHelperName ? `<p class="note">নির্ধারিত সহায়ক: <b>${esc(req.assignedHelperName)}</b></p>` : ''}
+      ${req.priceSet ? `
+        <div class="fee-box">
+          ${req.productEstimate!=null ? `<div class="fee-row"><span>পণ্যের মূল্য</span><span>₹${req.productEstimate}</span></div>` : ''}
+          <div class="fee-row"><span>সহায়কের পারিশ্রমিক</span><span>₹${req.serviceFee}</span></div>
+          <div class="fee-row total"><span>মোট</span><span>₹${(req.serviceFee||0)+(req.productEstimate||0)}</span></div>
+        </div>
+      ` : `<div class="note">মূল্য শীঘ্রই আমাদের প্রতিনিধি জানিয়ে দেবেন।</div>`}
+    </div>`;
+  } else if(trackResult === false){
+    statusHtml = `<div class="warn">এই মোবাইল নম্বরে কোনো সাম্প্রতিক অনুরোধ পাওয়া যায়নি।</div>`;
+  }
+  return `
+  <div class="wrap">
+    <header class="top"><h1>অনুরোধের অবস্থা</h1></header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <label for="trackMobileInput">আপনার মোবাইল নম্বর দিন</label>
+        <input type="tel" id="trackMobileInput" value="${esc(trackMobile)}" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+        <button class="btn-secondary" id="trackBtn" style="width:100%">দেখুন</button>
+      </div>
+      ${statusHtml}
+      <button class="btn-ghost" id="backHome2" style="width:100%">← হোমে ফিরে যান</button>
+    </main>
+  </div>`;
+}
+
+function renderHelper(){
+  // Stage 1: no helper selected yet — show numbered directory
+  if(!helperSelectedId){
+    return `
+    <div class="wrap">
+      <header class="top"><h1>সহায়ক পোর্টাল</h1><p>তালিকা থেকে নিজের নাম বেছে নিন</p></header>
+      ${alponaDivider('#fdf8ee')}
+      <main>
+        ${helperDirectory.length===0 ? `<div class="card">এখনো কোনো সহায়ক নিবন্ধিত নেই। Admin-এর সাথে যোগাযোগ করুন।</div>` :
+          helperDirectory.map((h,i) => `
+            <button type="button" class="btn-secondary helper-pick-btn" data-helper="${h.id}" style="width:100%; text-align:left; margin-bottom:10px; display:flex; align-items:center; gap:10px;">
+              <span style="background:rgba(255,255,255,0.25); border-radius:50%; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; font-weight:700;">${i+1}</span>
+              <span>${esc(h.name)}</span>
+            </button>
+          `).join('')
+        }
+        <button class="btn-ghost" id="backHomeHelper" style="width:100%; margin-top:8px;">← হোমে ফিরে যান</button>
+      </main>
+    </div>`;
+  }
+
+  // Stage 2: helper picked but not yet authenticated with password
+  if(!helperInfo){
+    const picked = helperDirectory.find(h=>h.id===helperSelectedId);
+    return `
+    <div class="wrap">
+      <header class="top"><h1>সহায়ক লগইন</h1><p>${picked ? esc(picked.name) : ''}</p></header>
+      ${alponaDivider('#fdf8ee')}
+      <main>
+        <div class="card">
+          <label for="helperPassInput">আপনার Password দিন</label>
+          <input type="text" id="helperPassInput" value="${esc(helperPasswordInput)}" placeholder="Password">
+          <button class="btn-primary" id="helperLoginSubmitBtn" style="width:100%">লগইন করুন</button>
+        </div>
+        <button class="btn-ghost" id="backHelperList" style="width:100%;">← তালিকায় ফিরে যান</button>
+      </main>
+    </div>`;
+  }
+
+  // Stage 3: authenticated — show this helper's assigned work
+  const mine = (helperResult || []).filter(r => r.assignedHelperId === helperInfo.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const active = mine.filter(r => r.status!=='Completed' && r.status!=='Cancelled');
+  const done = mine.filter(r => r.status==='Completed' || r.status==='Cancelled');
+  return `
+  <div class="wrap">
+    <header class="top">
+      <div class="admin-header">
+        <h1 style="font-size:22px;">স্বাগতম, ${esc(helperInfo.name)}</h1>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" id="helperHomeBtn" style="background:transparent;border-color:#fdf8ee;color:#fdf8ee;">Home</button>
+          <button class="btn-ghost" id="helperLogoutBtn" style="background:transparent;border-color:#fdf8ee;color:#fdf8ee;">Logout</button>
+        </div>
+      </div>
+      <p class="note" style="color:#fdf8eecc; margin-top:6px;">${helperInfo.verified ? '✔️ Verified' : '⏳ এখনো Verify হয়নি'} · ${helperInfo.availability}</p>
+    </header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <a href="tel:${ADMIN_CONTACT_NUMBER}" class="btn-secondary" style="display:block; text-align:center; text-decoration:none; margin-bottom:16px;">📞 Admin-কে কল করুন</a>
+      ${(() => {
+        const others = helperDirectory.filter(h => h.id !== helperInfo.id);
+        if(others.length === 0) return '';
+        return `
+          <h3 style="margin:0 0 8px;">অন্যান্য সহায়কদের কল করুন</h3>
+          <div class="card">
+            ${others.map(h => `
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                <span style="flex:1;">${esc(h.name)}</span>
+                <a href="tel:${esc(h.mobile)}" style="background:var(--earth); color:#fff; padding:6px 14px; border-radius:10px; text-decoration:none; font-size:14px;">📞 কল</a>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      })()}
+      <h3 style="margin:0 0 8px;">আপনার চলতি কাজ (${active.length})</h3>
+      ${active.length===0 ? `<div class="card">এই মুহূর্তে আপনার নামে কোনো সক্রিয় কাজ নেই।</div>` : active.map(r => `
+        <div class="req-item">
+          <div class="top-row">
+            <span>#${r.id.slice(-5)} · ${new Date(r.createdAt).toLocaleString('bn-IN')}</span>
+            <span class="tag ${r.status}">${r.status}</span>
+          </div>
+          <p style="margin:8px 0 4px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <b>${esc(r.name)}</b>
+            <span>${esc(r.mobile)}</span>
+            <a href="tel:${esc(r.mobile)}" class="btn-secondary" style="padding:6px 14px; font-size:14px; display:inline-block; text-decoration:none;">📞 কল করুন</a>
+          </p>
+          <p class="note" style="margin:0 0 6px;">${esc(r.address)}</p>
+          <p style="margin:6px 0;">${esc(r.requestText)}</p>
+          ${r.priceSet ? `
+            <div class="fee-box" style="margin:0 0 12px;">
+              ${r.productEstimate!=null ? `<div class="fee-row"><span>মালের দাম</span><span>₹${r.productEstimate}</span></div>` : ''}
+              <div class="fee-row"><span>ডেলিভারি চার্জ (আপনার পারিশ্রমিক)</span><span>₹${r.serviceFee}</span></div>
+              <div class="fee-row total"><span>মোট</span><span>₹${(r.serviceFee||0)+(r.productEstimate||0)}</span></div>
+            </div>
+          ` : `<p class="note" style="margin:0 0 10px;">মূল্য এখনো নির্ধারণ হয়নি</p>`}
+          <label style="margin-bottom:4px;">কাজের অবস্থা আপডেট করুন</label>
+          <select class="helper-status-select" data-req="${r.id}">
+            ${['Assigned','OnTheWay','Working','Completed'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}
+          </select>
+        </div>
+      `).join('')}
+      ${done.length>0 ? `<h3 style="margin:18px 0 8px;">সম্পন্ন / বাতিল হওয়া কাজ</h3>` + done.map(r=>`
+        <div class="req-item">
+          <div class="top-row">
+            <span>#${r.id.slice(-5)}</span>
+            <span class="tag ${r.status}">${r.status}</span>
+          </div>
+          <p style="margin:8px 0 0;"><b>${esc(r.name)}</b> — ${esc(r.requestText.slice(0,50))}${r.requestText.length>50?'…':''}</p>
+        </div>
+      `).join('') : ''}
+    </main>
+  </div>`;
+}
+
+function renderAdminLogin(){
+  return `
+  <div class="wrap">
+    <header class="top"><h1>Admin লগইন</h1></header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="card">
+        <label for="adminEmail">Email</label>
+        <input type="text" id="adminEmail" placeholder="admin email">
+        <label for="adminPass">Password</label>
+        <input type="text" id="adminPass" placeholder="Password">
+        <button class="btn-primary" id="adminLoginBtn">Login</button>
+        <div class="note" style="margin-top:10px;">Firebase Console → Authentication → Users-এ যে email/password দিয়ে admin account তৈরি করেছেন, সেটা দিয়ে login করুন।</div>
+      </div>
+      <button class="btn-ghost" id="backHome3" style="width:100%">← হোমে ফিরে যান</button>
+    </main>
+  </div>`;
+}
+
+function renderAdmin(){
+  const sorted = [...requests].sort((a,b)=> a.createdAt - b.createdAt);
+  return `
+  <div class="wrap" style="max-width:680px;">
+    <header class="top">
+      <div class="admin-header">
+        <h1 style="font-size:22px;">Admin Panel</h1>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" id="adminHomeBtn" style="background:transparent;border-color:#fdf8ee;color:#fdf8ee;">Home</button>
+          <button class="btn-ghost" id="logoutBtn" style="background:transparent;border-color:#fdf8ee;color:#fdf8ee;">Logout</button>
+        </div>
+      </div>
+    </header>
+    ${alponaDivider('#fdf8ee')}
+    <main>
+      <div class="tabs">
+        <button class="${adminTab==='requests'?'active':''}" data-tab="requests">Requests (${requests.length})</button>
+        <button class="${adminTab==='helpers'?'active':''}" data-tab="helpers">Helpers (${helpers.length})</button>
+      </div>
+      ${adminTab==='requests' ? renderAdminRequests(sorted) : renderAdminHelpers()}
+    </main>
+  </div>`;
+}
+
+function renderAdminRequests(sorted){
+  const ascending = [...sorted].sort((a,b)=>a.createdAt-b.createdAt);
+  ascending.forEach((r,i)=>{ r.serial = i+1; });
+
+  const fresh = sorted.filter(r => r.status==='New');
+  const running = sorted.filter(r => r.status!=='New' && r.status!=='Completed' && r.status!=='Cancelled');
+  const completed = sorted.filter(r => r.status==='Completed');
+  const cancelled = sorted.filter(r => r.status==='Cancelled');
+  const shown = adminReqFilter==='running' ? running
+    : adminReqFilter==='completed' ? completed
+    : adminReqFilter==='cancelled' ? cancelled
+    : fresh;
+
+  const subTabs = `
+    <div class="tabs" style="margin-bottom:14px; flex-wrap:wrap;">
+      <button class="req-filter-btn ${adminReqFilter==='new'?'active':''}" data-filter="new">নতুন (${fresh.length})</button>
+      <button class="req-filter-btn ${adminReqFilter==='running'?'active':''}" data-filter="running">চলমান (${running.length})</button>
+      <button class="req-filter-btn ${adminReqFilter==='completed'?'active':''}" data-filter="completed">সম্পন্ন (${completed.length})</button>
+      <button class="req-filter-btn ${adminReqFilter==='cancelled'?'active':''}" data-filter="cancelled">বাতিল (${cancelled.length})</button>
+    </div>`;
+
+  if(shown.length===0){
+    const emptyMsg = adminReqFilter==='completed' ? 'এখনো কোনো কাজ সম্পন্ন হয়নি।'
+      : adminReqFilter==='cancelled' ? 'কোনো অনুরোধ বাতিল করা হয়নি।'
+      : adminReqFilter==='running' ? 'এই মুহূর্তে কোনো চলমান (accept করা) অনুরোধ নেই।'
+      : 'কোনো নতুন অনুরোধ নেই।';
+    return subTabs + `<div class="card">${emptyMsg}</div>`;
+  }
+
+  if(adminReqFilter==='new' || adminReqFilter==='running') return subTabs + shown.map(renderRunningReqCard).join('');
+  return subTabs + shown.map(renderClosedReqCard).join('');
+}
+
+function renderRunningReqCard(r){
+  return `
+    <div class="req-item">
+      <div class="top-row">
+        <span>#${r.serial} · ${new Date(r.createdAt).toLocaleString('en-IN')}</span>
+        <span class="tag ${r.status}">${r.status}</span>
+      </div>
+      <p style="margin:8px 0 4px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <b>${esc(r.name)}</b>
+        <span class="note" style="margin:0;">(${r.customerType==='Elderly'?'বয়স্ক ব্যক্তি':'পরিবারের সদস্য'})</span>
+        <span>${esc(r.mobile)}</span>
+        <a href="tel:${esc(r.mobile)}" class="btn-secondary" style="padding:6px 14px; font-size:14px; display:inline-block; text-decoration:none;">📞 কল করুন</a>
+      </p>
+      <p class="note" style="margin:0 0 6px;">${esc(r.address)}</p>
+      <p style="margin:6px 0;">${esc(r.requestText)}</p>
+      <p class="note" style="margin:0 0 8px;">ধরন (স্বয়ংক্রিয় সনাক্ত): ${esc(r.category)}</p>
+      <div style="background:#fbf6ee; border:1px dashed var(--card-line); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <label style="margin-bottom:4px;">পণ্যের মূল্য (₹, না লাগলে খালি রাখুন)</label>
+        <input type="text" inputmode="numeric" class="product-price-input" data-req="${r.id}" value="${r.productEstimate!=null?r.productEstimate:''}" placeholder="যেমন ৬০০০" style="margin-bottom:10px;">
+        <label style="margin-bottom:4px;">সহায়কের পারিশ্রমিক (₹)</label>
+        <input type="text" inputmode="numeric" class="service-fee-input" data-req="${r.id}" value="${r.serviceFee!=null?r.serviceFee:''}" placeholder="যেমন ৪০" style="margin-bottom:10px;">
+        <button class="btn-secondary save-price-btn" data-req="${r.id}" style="width:100%;">মূল্য সংরক্ষণ করুন</button>
+        ${r.priceSet ? `
+          <div class="fee-box" style="margin:10px 0 0;">
+            ${r.productEstimate!=null ? `<div class="fee-row"><span>মালের দাম</span><span>₹${r.productEstimate}</span></div>` : ''}
+            <div class="fee-row"><span>ডেলিভারি চার্জ (পারিশ্রমিক)</span><span>₹${r.serviceFee}</span></div>
+            <div class="fee-row total"><span>মোট</span><span>₹${(r.serviceFee||0)+(r.productEstimate||0)}</span></div>
+          </div>
+          <div class="note" style="margin-top:8px; color:var(--green); font-weight:600;">✓ মূল্য customer-কে জানানো হয়েছে</div>
+        ` : `<div class="note" style="margin-top:8px; color:var(--earth-dark); font-weight:600;">⏳ এখনো মূল্য নির্ধারণ করা হয়নি</div>`}
+      </div>
+      <label style="margin-bottom:4px;">Status পরিবর্তন করুন</label>
+      <select class="status-select" data-req="${r.id}">
+        ${STATUS_STEPS.concat(['Cancelled']).map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <div style="margin-top:10px;">
+        <label style="margin-bottom:4px;">সহায়ক নির্ধারণ করুন</label>
+        <select class="assign-select" data-req="${r.id}">
+          <option value="">— বেছে নিন —</option>
+          ${helpers.filter(h=>h.verified).map(h=>`<option value="${h.id}" ${r.assignedHelperId===h.id?'selected':''}>${esc(h.name)} (${h.availability})</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn-ghost delete-req-btn" data-req="${r.id}" style="margin-top:12px; width:100%; border-color:var(--danger); color:var(--danger);">এই অনুরোধ মুছে ফেলুন</button>
+    </div>
+  `;
+}
+
+function renderClosedReqCard(r){
+  const isCompleted = r.status === 'Completed';
+  const total = (r.serviceFee||0) + (r.productEstimate||0);
+  return `
+    <div class="req-item">
+      <div class="top-row">
+        <span>#${r.serial} · ${new Date(r.createdAt).toLocaleString('en-IN')}</span>
+        <span class="tag ${r.status}">${r.status}</span>
+      </div>
+      <p style="margin:8px 0 4px;"><b>কাস্টমার:</b> ${esc(r.name)} — ${esc(r.mobile)}
+        <a href="tel:${esc(r.mobile)}" class="btn-secondary" style="padding:5px 12px; font-size:13px; display:inline-block; text-decoration:none; margin-left:6px;">📞 কল</a>
+      </p>
+      <p class="note" style="margin:0 0 6px;">${esc(r.address)}</p>
+      <p style="margin:6px 0;">${esc(r.requestText)}</p>
+      <p style="margin:8px 0 4px;"><b>সহায়ক:</b> ${r.assignedHelperName ? esc(r.assignedHelperName) : 'নির্ধারণ করা হয়নি'}${r.assignedHelperMobile ? ` — ${esc(r.assignedHelperMobile)} <a href="tel:${esc(r.assignedHelperMobile)}" class="btn-secondary" style="padding:5px 12px; font-size:13px; display:inline-block; text-decoration:none; margin-left:4px;">📞 কল</a>` : ''}</p>
+      ${isCompleted ? `<p class="note" style="margin:0 0 8px;">ডেলিভারি হয়েছে: ${r.completedAt ? new Date(r.completedAt).toLocaleString('en-IN') : 'সময় নথিভুক্ত নেই'}</p>` : ''}
+      ${isCompleted && r.priceSet ? `
+        <div class="fee-box" style="margin:8px 0 0;">
+          ${r.productEstimate!=null ? `<div class="fee-row"><span>মালের দাম</span><span>₹${r.productEstimate}</span></div>` : ''}
+          <div class="fee-row"><span>ডেলিভারি চার্জ (পারিশ্রমিক)</span><span>₹${r.serviceFee}</span></div>
+          <div class="fee-row total"><span>মোট পেমেন্ট পেয়েছি</span><span>₹${total}</span></div>
+        </div>
+      ` : ''}
+      <button class="btn-ghost delete-req-btn" data-req="${r.id}" style="margin-top:12px; width:100%; border-color:var(--danger); color:var(--danger);">এই অনুরোধ মুছে ফেলুন</button>
+    </div>
+  `;
+}
+
+function renderAdminHelpers(){
+  return `
+  <div class="card">
+    <label for="hName">সহায়কের নাম</label>
+    <input type="text" id="hName" value="${esc(newHelper.name)}">
+    <label for="hMobile">মোবাইল নম্বর</label>
+    <input type="tel" id="hMobile" value="${esc(newHelper.mobile)}">
+    <label for="hAddress">ঠিকানা</label>
+    <input type="text" id="hAddress" value="${esc(newHelper.address)}">
+    <label for="hPassword">সহায়কের পোর্টাল Password</label>
+    <input type="text" id="hPassword" value="${esc(newHelper.password)}" placeholder="সহায়ককে জানানোর জন্য একটা সহজ password দিন">
+    <label for="hPhoto">প্রোফাইল ছবির URL (ঐচ্ছিক)</label>
+    <input type="text" id="hPhoto" value="${esc(newHelper.photoUrl)}">
+    <button class="btn-primary" id="addHelperBtn">সহায়ক যোগ করুন</button>
+  </div>
+  ${helpers.length===0 ? `<div class="card">এখনো কোনো সহায়ক যোগ করা হয়নি।</div>` : helpers.map((h,i) => `
+    <div class="req-item">
+      <p style="margin:0 0 4px;"><b>${i+1}. ${esc(h.name)}</b> — ${esc(h.mobile)}
+        <a href="tel:${esc(h.mobile)}" class="btn-secondary" style="padding:5px 12px; font-size:13px; display:inline-block; text-decoration:none; margin-left:6px;">📞 কল</a>
+      </p>
+      <p class="note" style="margin:0 0 8px;">${esc(h.address)}</p>
+      <span class="helper-chip">⭐ ${h.rating.toFixed(1)}</span>
+      <span class="helper-chip">✅ ${h.completedJobs} কাজ সম্পন্ন</span>
+      <span class="helper-chip">${h.verified?'✔️ Verified':'⏳ Unverified'}</span>
+      <span class="helper-chip">${h.availability}</span>
+      <p class="note" style="margin-top:8px;">পোর্টাল Password: <b>${esc(h.password||'এখনো সেট করা হয়নি')}</b></p>
+      <div style="margin-top:6px; display:flex; gap:8px;">
+        <input type="text" class="helper-password-input" data-helper="${h.id}" placeholder="নতুন password দিন" style="margin-bottom:0; flex:1;">
+        <button class="btn-secondary set-password-btn" data-helper="${h.id}">সেট করুন</button>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-ghost" data-toggle-verify="${h.id}">${h.verified?'Unverify':'Verify করুন'}</button>
+        <button class="btn-ghost" data-toggle-avail="${h.id}">${h.availability==='Available'?'Busy করুন':'Available করুন'}</button>
+      </div>
+      <button class="btn-ghost delete-helper-btn" data-helper="${h.id}" style="margin-top:10px; width:100%; border-color:var(--danger); color:var(--danger);">এই সহায়ককে মুছে ফেলুন</button>
+    </div>
+  `).join('')}`;
+}
+
+/* ================= EVENT HANDLERS ================= */
+function attachHandlers(){
+  const $ = (id) => document.getElementById(id);
+
+  if(view==='register'){
+    document.querySelectorAll('#customerTypeGroup label').forEach(lbl=>{
+      lbl.addEventListener('click', ()=>{ form.customerType = lbl.getAttribute('data-val'); render(); });
+    });
+    $('nameInput').addEventListener('input', e=> form.name = e.target.value);
+    $('mobileInput').addEventListener('input', e=> form.mobile = e.target.value);
+    $('zoneSelect').addEventListener('change', e=>{ form.locationZone = e.target.value; render(); });
+    $('addressInput').addEventListener('input', e=> form.address = e.target.value);
+    $('registerBtn').addEventListener('click', completeRegistration);
+  }
+
+  if(view==='home'){
+    $('reqText').addEventListener('input', e => { form.text = e.target.value; });
+    $('micBtn').addEventListener('click', startVoice);
+    document.querySelectorAll('#customerTypeGroup label').forEach(lbl=>{
+      lbl.addEventListener('click', ()=>{ form.customerType = lbl.getAttribute('data-val'); render(); });
+    });
+    $('nameInput').addEventListener('input', e=> form.name = e.target.value);
+    $('mobileInput').addEventListener('input', e=> form.mobile = e.target.value);
+    $('zoneSelect').addEventListener('change', e=>{ form.locationZone = e.target.value; render(); });
+    $('addressInput').addEventListener('input', e=> form.address = e.target.value);
+    $('preferredInput').addEventListener('input', e=> form.preferred = e.target.value);
+    $('submitBtn').addEventListener('click', submitRequest);
+    $('trackLink').addEventListener('click', ()=>{ view='track'; trackResult=null; render(); });
+    $('editProfileLink').addEventListener('click', ()=>{ view='register'; render(); });
+    $('helperLink').addEventListener('click', ()=>{
+      if(helperInfo){ view='helper'; render(); return; }
+      view='helper'; helperSelectedId=null; helperInfo=null; helperResult=null; helperPasswordInput='';
+      render(); loadHelperDirectory();
+    });
+    $('adminLink').addEventListener('click', ()=>{ view = adminAuthed ? 'admin' : 'admin-login'; render(); });
+    $('shareLinkHome').addEventListener('click', shareApp);
+  }
+
+  if(view==='submitted'){
+    $('goTrack').addEventListener('click', ()=>{ view='track'; trackMobile=form.mobile; trackResult=null; render(); doTrack(); });
+    $('shareLinkSubmitted').addEventListener('click', shareApp);
+    $('backHome').addEventListener('click', resetHome);
+  }
+
+  if(view==='track'){
+    $('trackMobileInput').addEventListener('input', e=> trackMobile = e.target.value);
+    $('trackBtn').addEventListener('click', doTrack);
+    $('backHome2').addEventListener('click', resetHome);
+  }
+
+  if(view==='helper'){
+    if(!helperSelectedId){
+      // Stage 1: directory
+      document.querySelectorAll('.helper-pick-btn').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          helperSelectedId = b.getAttribute('data-helper');
+          helperPasswordInput = '';
+          render();
+        });
+      });
+      const backBtn = $('backHomeHelper');
+      if(backBtn) backBtn.addEventListener('click', resetHome);
+    } else if(!helperInfo){
+      // Stage 2: password prompt
+      $('helperPassInput').addEventListener('input', e=> helperPasswordInput = e.target.value);
+      $('helperLoginSubmitBtn').addEventListener('click', doHelperLogin);
+      $('backHelperList').addEventListener('click', ()=>{ helperSelectedId=null; helperPasswordInput=''; render(); });
+    } else {
+      // Stage 3: dashboard
+      $('helperHomeBtn').addEventListener('click', ()=>{ view='home'; render(); });
+      $('helperLogoutBtn').addEventListener('click', ()=>{
+        if(unsubHelperView){ unsubHelperView(); unsubHelperView=null; }
+        try{ localStorage.removeItem('suriHelperId'); }catch(e){}
+        helperSelectedId=null; helperInfo=null; helperResult=null; helperPasswordInput='';
+        render();
+      });
+      document.querySelectorAll('.helper-status-select').forEach(sel=>{
+        sel.addEventListener('change', async e=>{
+          const id = sel.getAttribute('data-req');
+          const upd = { status: e.target.value };
+          if(e.target.value === 'Completed') upd.completedAt = Date.now();
+          try{ await db.collection('requests').doc(id).update(upd); }
+          catch(err){ alert('Status বদলাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+    }
+  }
+
+  if(view==='admin-login'){
+    $('adminLoginBtn').addEventListener('click', async ()=>{
+      const email = $('adminEmail').value.trim();
+      const pass = $('adminPass').value;
+      if(!email || !pass){ alert('Email ও Password দুটোই দিন।'); return; }
+      try{
+        await auth.signInWithEmailAndPassword(email, pass);
+        adminAuthed = true;
+        subscribeAdminData();
+        view='admin'; render();
+      } catch(e){
+        alert('Login ব্যর্থ হয়েছে। Email/Password ঠিক আছে কিনা দেখুন।');
+      }
+    });
+    $('backHome3').addEventListener('click', resetHome);
+  }
+
+  if(view==='admin'){
+    $('adminHomeBtn').addEventListener('click', ()=>{ view='home'; render(); });
+    $('logoutBtn').addEventListener('click', async ()=>{
+      if(unsubRequests){ unsubRequests(); unsubRequests=null; }
+      if(unsubHelpers){ unsubHelpers(); unsubHelpers=null; }
+      try{ await auth.signOut(); }catch(e){}
+      adminAuthed=false; view='home'; render();
+    });
+    document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{
+      b.addEventListener('click', ()=>{ adminTab = b.getAttribute('data-tab'); render(); });
+    });
+    if(adminTab==='requests'){
+      document.querySelectorAll('.req-filter-btn').forEach(b=>{
+        b.addEventListener('click', ()=>{ adminReqFilter = b.getAttribute('data-filter'); render(); });
+      });
+      document.querySelectorAll('.status-select').forEach(sel=>{
+        sel.addEventListener('change', async e=>{
+          const id = sel.getAttribute('data-req');
+          const upd = { status: e.target.value };
+          if(e.target.value === 'Completed') upd.completedAt = Date.now();
+          try{ await db.collection('requests').doc(id).update(upd); }
+          catch(err){ alert('Status বদলাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('.assign-select').forEach(sel=>{
+        sel.addEventListener('change', async e=>{
+          const id = sel.getAttribute('data-req');
+          const req = requests.find(r=>r.id===id);
+          const helper = helpers.find(h=>h.id===e.target.value);
+          const upd = { assignedHelperId: helper ? helper.id : null, assignedHelperName: helper ? helper.name : null, assignedHelperMobile: helper ? helper.mobile : null };
+          if(helper && req.status==='New') upd.status = 'Assigned';
+          try{ await db.collection('requests').doc(id).update(upd); }
+          catch(err){ alert('সহায়ক নির্ধারণে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('.delete-req-btn').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const id = b.getAttribute('data-req');
+          if(!confirm('আপনি কি নিশ্চিত এই অনুরোধটি মুছে ফেলতে চান? এটি ফিরিয়ে আনা যাবে না।')) return;
+          try{ await db.collection('requests').doc(id).delete(); }
+          catch(err){ alert('মুছে ফেলতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('.save-price-btn').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const id = b.getAttribute('data-req');
+          const productInput = document.querySelector(`.product-price-input[data-req="${id}"]`);
+          const feeInput = document.querySelector(`.service-fee-input[data-req="${id}"]`);
+          const productVal = parseBnNumber(productInput.value);
+          const feeVal = parseBnNumber(feeInput.value);
+          if(feeVal === null){ alert('সহায়কের পারিশ্রমিক লিখুন।'); return; }
+          try{
+            await db.collection('requests').doc(id).update({
+              productEstimate: productVal, serviceFee: feeVal, priceSet: true
+            });
+          } catch(err){ alert('মূল্য সংরক্ষণ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+    } else {
+      $('hName').addEventListener('input', e=> newHelper.name = e.target.value);
+      $('hMobile').addEventListener('input', e=> newHelper.mobile = e.target.value);
+      $('hAddress').addEventListener('input', e=> newHelper.address = e.target.value);
+      $('hPassword').addEventListener('input', e=> newHelper.password = e.target.value);
+      $('hPhoto').addEventListener('input', e=> newHelper.photoUrl = e.target.value);
+      $('addHelperBtn').addEventListener('click', async ()=>{
+        if(!newHelper.name.trim() || !newHelper.mobile.trim() || !newHelper.password.trim()){ alert('নাম, মোবাইল নম্বর ও Password আবশ্যক।'); return; }
+        try{
+          await db.collection('helpers').add({ name:newHelper.name, mobile:newHelper.mobile, address:newHelper.address,
+            password:newHelper.password, photoUrl:newHelper.photoUrl, verified:false, rating:5.0, completedJobs:0, availability:'Available' });
+          newHelper = { name:'', mobile:'', photoUrl:'', address:'', password:'' };
+          render();
+        } catch(err){ alert('সহায়ক যোগ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+      });
+      document.querySelectorAll('.set-password-btn').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const id = b.getAttribute('data-helper');
+          const input = document.querySelector(`.helper-password-input[data-helper="${id}"]`);
+          const val = input.value.trim();
+          if(!val){ alert('নতুন password লিখুন।'); return; }
+          try{ await db.collection('helpers').doc(id).update({ password: val }); }
+          catch(err){ alert('Password সেট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('[data-toggle-verify]').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const h = helpers.find(x=>x.id===b.getAttribute('data-toggle-verify'));
+          try{ await db.collection('helpers').doc(h.id).update({ verified: !h.verified }); }
+          catch(err){ alert('আপডেট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('[data-toggle-avail]').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const h = helpers.find(x=>x.id===b.getAttribute('data-toggle-avail'));
+          const newAvail = h.availability==='Available' ? 'Busy' : 'Available';
+          try{ await db.collection('helpers').doc(h.id).update({ availability: newAvail }); }
+          catch(err){ alert('আপডেট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+      document.querySelectorAll('.delete-helper-btn').forEach(b=>{
+        b.addEventListener('click', async ()=>{
+          const id = b.getAttribute('data-helper');
+          const h = helpers.find(x=>x.id===id);
+          const activeCount = requests.filter(r=>r.assignedHelperId===id && r.status!=='Completed' && r.status!=='Cancelled').length;
+          const warnMsg = activeCount>0
+            ? `${h ? h.name : ''}-এর নামে এখনো ${activeCount}টা সক্রিয় কাজ আছে। মুছে ফেললে সেই কাজগুলো থেকে সহায়কের নাম সরে যাবে না, শুধু সহায়ক আর পোর্টালে লগইন করতে পারবেন না। আগে সেই কাজগুলো অন্য কাউকে reassign করে নেওয়া ভালো। তবুও কি মুছে ফেলতে চান?`
+            : 'আপনি কি নিশ্চিত এই সহায়ককে মুছে ফেলতে চান?';
+          if(!confirm(warnMsg)) return;
+          try{ await db.collection('helpers').doc(id).delete(); }
+          catch(err){ alert('মুছে ফেলতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'); }
+        });
+      });
+    }
+  }
+}
+
+function resetHome(){
+  if(unsubTrack){ unsubTrack(); unsubTrack = null; }
+  if(unsubHelperView){ unsubHelperView(); unsubHelperView = null; }
+  view='home';
+  form = {
+    name: customerProfile ? customerProfile.name : '',
+    mobile: customerProfile ? customerProfile.mobile : '',
+    customerType: customerProfile ? customerProfile.customerType : 'Elderly',
+    locationZone: customerProfile ? customerProfile.locationZone : 'suri',
+    address: customerProfile ? customerProfile.address : '',
+    text:'', preferred:''
+  };
+  analysis = null; render();
+}
+
+function saveCustomerProfile(){
+  customerProfile = {
+    name: form.name, mobile: form.mobile, customerType: form.customerType,
+    locationZone: form.locationZone, address: form.address
+  };
+  try{ localStorage.setItem('suriCustomerProfile', JSON.stringify(customerProfile)); }catch(e){ /* fine if unsupported */ }
+  if(db && form.mobile.trim()){
+    db.collection('customers').doc(form.mobile.trim()).set(customerProfile, { merge:true }).catch(err=>console.error(err));
+  }
+}
+
+function completeRegistration(){
+  if(!form.name.trim() || !form.mobile.trim() || !form.address.trim()){
+    alert('দয়া করে নাম, মোবাইল নম্বর এবং ঠিকানা পূরণ করুন।'); return;
+  }
+  if(form.locationZone === 'other'){
+    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।'); return;
+  }
+  saveCustomerProfile();
+  view = 'home'; render();
+}
+
+async function submitRequest(){
+  form.text = document.getElementById('reqText').value;
+  if(!form.name.trim() || !form.mobile.trim() || !form.text.trim() || !form.address.trim()){
+    alert('দয়া করে নাম, মোবাইল নম্বর, ঠিকানা এবং কাজের বিবরণ পূরণ করুন।'); return;
+  }
+  if(form.locationZone === 'other'){
+    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।'); return;
+  }
+  const analysis = analyzeRequest(form.text);
+  const reqData = {
+    name:form.name, mobile:form.mobile, customerType:form.customerType,
+    address:form.address, requestText:form.text, preferred:form.preferred,
+    category:analysis.category, serviceFee:null, productEstimate:null, priceSet:false,
+    status:'New', assignedHelperId:null, assignedHelperName:null, createdAt: Date.now()
+  };
+  const btn = document.getElementById('submitBtn');
+  if(btn) btn.textContent = 'পাঠানো হচ্ছে…';
+  try{
+    const docRef = await db.collection('requests').add(reqData);
+    lastSubmittedId = '#' + docRef.id.slice(-5);
+    saveCustomerProfile();
+    view='submitted'; render();
+  } catch(e){
+    alert('দুঃখিত, অনুরোধ পাঠাতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+    if(btn) btn.textContent = 'অনুরোধ পাঠান';
+  }
+}
+
+function doTrack(){
+  if(unsubTrack){ unsubTrack(); unsubTrack = null; }
+  if(!trackMobile.trim()){ trackResult = false; render(); return; }
+  unsubTrack = db.collection('requests').where('mobile','==',trackMobile)
+    .onSnapshot(snap=>{
+      const mine = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>b.createdAt-a.createdAt);
+      trackResult = mine.length ? mine[0] : false;
+      render();
+    }, err=>{ console.error(err); trackResult = false; render(); });
+}
+
+async function loadHelperDirectory(){
+  try{
+    const snap = await db.collection('helpers').orderBy('name').get();
+    helperDirectory = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    render();
+  } catch(err){
+    console.error(err);
+    // orderBy('name') needs no index for a single field, but fall back without ordering just in case
+    try{
+      const snap2 = await db.collection('helpers').get();
+      helperDirectory = snap2.docs.map(d=>({ id:d.id, ...d.data() }));
+      render();
+    } catch(err2){ alert('সহায়কের তালিকা লোড করতে সমস্যা হয়েছে।'); }
+  }
+}
+
+function doHelperLogin(){
+  const picked = helperDirectory.find(h=>h.id===helperSelectedId);
+  if(!picked){ alert('সহায়ক পাওয়া যায়নি। তালিকায় ফিরে আবার চেষ্টা করুন।'); return; }
+  if(!picked.password || helperPasswordInput !== picked.password){
+    alert('ভুল Password। আবার চেষ্টা করুন।');
+    return;
+  }
+  helperInfo = picked;
+  helperResult = null;
+  try{ localStorage.setItem('suriHelperId', picked.id); }catch(e){}
+  render();
+  if(unsubHelperView){ unsubHelperView(); unsubHelperView = null; }
+  unsubHelperView = db.collection('requests').where('assignedHelperId','==', helperInfo.id)
+    .onSnapshot(rs=>{
+      helperResult = rs.docs.map(d=>({ id:d.id, ...d.data() }));
+      render();
+    }, err=>{ console.error(err); });
+}
+
+function subscribeAdminData(){
+  if(unsubRequests) unsubRequests();
+  if(unsubHelpers) unsubHelpers();
+  unsubRequests = db.collection('requests').orderBy('createdAt','desc').onSnapshot(snap=>{
+    requests = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    if(view==='admin') render();
+  });
+  unsubHelpers = db.collection('helpers').onSnapshot(snap=>{
+    helpers = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    if(view==='admin') render();
+  });
+}
+
+/* ---------- voice input (Web Speech API, Bengali) ---------- */
+function startVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    document.getElementById('voiceHint').textContent = 'এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। দয়া করে টাইপ করুন।';
+    return;
+  }
+  const recog = new SR();
+  recog.lang = 'bn-IN';
+  recog.interimResults = false;
+  recog.maxAlternatives = 1;
+  listening = true; render();
+  recog.start();
+  recog.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    form.text = (form.text ? form.text + ' ' : '') + text;
+    listening = false; render();
+  };
+  recog.onerror = () => { listening = false; document.getElementById('voiceHint') && (document.getElementById('voiceHint').textContent = 'ভয়েস শোনা যায়নি, আবার চেষ্টা করুন।'); render(); };
+  recog.onend = () => { if(listening){ listening = false; render(); } };
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  // Load saved customer profile (for home-form auto-fill); first-time visitors go to registration
+  try{
+    const savedProfile = localStorage.getItem('suriCustomerProfile');
+    if(savedProfile){
+      customerProfile = JSON.parse(savedProfile);
+      form.name = customerProfile.name || '';
+      form.mobile = customerProfile.mobile || '';
+      form.customerType = customerProfile.customerType || 'Elderly';
+      form.locationZone = customerProfile.locationZone || 'suri';
+      form.address = customerProfile.address || '';
+    } else {
+      view = 'register';
+    }
+  } catch(e){ console.error(e); }
+
+  if(FIREBASE_CONFIGURED){
+    // Admin session persists automatically via Firebase Auth (LOCAL persistence)
+    auth.onAuthStateChanged(user => {
+      if(user && !adminAuthed){
+        adminAuthed = true;
+        if(view==='home' || view==='admin-login' || view==='register') view='admin';
+        subscribeAdminData();
+        render();
+      }
+    });
+    // Helper session persists via a saved helper-id in this browser
+    try{
+      const savedHelperId = localStorage.getItem('suriHelperId');
+      if(savedHelperId){
+        const doc = await db.collection('helpers').doc(savedHelperId).get();
+        if(doc.exists){
+          helperInfo = { id: doc.id, ...doc.data() };
+          helperSelectedId = helperInfo.id;
+          view = 'helper';
+          loadHelperDirectory();
+          unsubHelperView = db.collection('requests').where('assignedHelperId','==', helperInfo.id)
+            .onSnapshot(rs=>{
+              helperResult = rs.docs.map(d=>({ id:d.id, ...d.data() }));
+              render();
+            }, err=>{ console.error(err); });
+        } else {
+          localStorage.removeItem('suriHelperId');
+        }
+      }
+    } catch(e){ console.error(e); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

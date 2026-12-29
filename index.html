@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>সুরি এল্ডার হেল্প — Suri Elder Help</title>
+<title>সিউড়ি এল্ডার হেল্প — Suri Elder Help</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -161,7 +163,7 @@ if(FIREBASE_CONFIGURED){
 function shareApp(){
   const shareData = {
     title: 'Suri Elder Help',
-    text: 'সুরি এলাকার বয়স্ক মানুষদের জন্য সহজে সাহায্য পাওয়ার একটি সেবা — Suri Elder Help। প্রয়োজন লিখুন, আমরা পারিশ্রমিকের বিনিময়ে কাজ করে দেব। 📞 9832899309',
+    text: 'সিউড়ি এলাকার বয়স্ক মানুষদের জন্য সহজে সাহায্য পাওয়ার একটি সেবা — Suri Elder Help। প্রয়োজন লিখুন, আমরা পারিশ্রমিকের বিনিময়ে কাজ করে দেব। 📞 9832899309',
     url: window.location.origin + window.location.pathname
   };
   if(navigator.share){
@@ -229,8 +231,17 @@ function analyzeRequest(text){
     infoPrompt:'কাজের ধরন সম্পর্কে আরও বিস্তারিত লিখুন — কী করতে হবে, কোথায় যেতে হবে, এবং কত সময় লাগতে পারে।' };
 }
 
-const SURI_KEYWORDS = ['সুরি','suri','Suri'];
+const SURI_KEYWORDS = ['সিউড়ি','সুরি','suri','Suri'];
 const ADMIN_CONTACT_NUMBER = '9832899309';
+// ntfy.sh bell for the admin phone. Carries no customer details.
+const NTFY_TOPIC = 'suri-help-order-22667a7248';
+
+function ringAdminBell(){
+  const q = new URLSearchParams({ title:'Suri Elder Help', priority:'urgent', tags:'bell', click: window.location.origin + window.location.pathname });
+  const fail = ()=>{ notifyFailed = true; if(view==='submitted') render(); };
+  fetch('https://ntfy.sh/' + NTFY_TOPIC + '?' + q, { method:'POST', body:'নতুন অর্ডার এসেছে। Admin পেজ খুলে দেখুন।', keepalive:true })
+    .then(r=>{ if(!r.ok) fail(); }).catch(fail);
+}
 
 function buildAdminNotifyLink(reqData, reqId){
   const typeLabel = reqData.customerType==='Elderly' ? 'বয়স্ক ব্যক্তি নিজে' : 'পরিবারের সদস্য';
@@ -261,7 +272,7 @@ let analysis = null;
 let listening = false;
 let lastSubmittedId = null;
 let lastAdminWhatsAppLink = null;
-let waPopupBlocked = false;
+let notifyFailed = false;
 let trackMobile = '';
 let trackResult = null;
 let helperDirectory = [];
@@ -359,13 +370,13 @@ function renderRegister(){
 
         <label>আপনার এলাকা</label>
         <select id="zoneSelect">
-          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সুরি, বীরভূম</option>
-          <option value="other" ${form.locationZone==='other'?'selected':''}>সুরির বাইরে</option>
+          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সিউড়ি, বীরভূম</option>
+          <option value="other" ${form.locationZone==='other'?'selected':''}>সিউড়ির বাইরে</option>
         </select>
-        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।</div>` : ''}
+        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সিউড়ি-র মধ্যে উপলব্ধ।</div>` : ''}
 
         <label for="addressInput">সম্পূর্ণ ঠিকানা</label>
-        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সুরি">${esc(form.address)}</textarea>
+        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সিউড়ি">${esc(form.address)}</textarea>
 
         <button class="btn-primary" id="registerBtn">এগিয়ে যান</button>
       </div>
@@ -406,13 +417,13 @@ function renderHome(){
 
         <label>আপনার এলাকা</label>
         <select id="zoneSelect">
-          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সুরি, বীরভূম</option>
-          <option value="other" ${form.locationZone==='other'?'selected':''}>সুরির বাইরে</option>
+          <option value="suri" ${form.locationZone==='suri'?'selected':''}>সিউড়ি, বীরভূম</option>
+          <option value="other" ${form.locationZone==='other'?'selected':''}>সিউড়ির বাইরে</option>
         </select>
-        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।</div>` : ''}
+        ${form.locationZone==='other' ? `<div class="warn">দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সিউড়ি-র মধ্যে উপলব্ধ।</div>` : ''}
 
         <label for="addressInput">সম্পূর্ণ ঠিকানা</label>
-        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সুরি">${esc(form.address)}</textarea>
+        <textarea id="addressInput" style="min-height:70px" placeholder="বাড়ি নম্বর, পাড়া/মহল্লা, সিউড়ি">${esc(form.address)}</textarea>
 
         <label for="preferredInput">পছন্দের দিন/সময় (ঐচ্ছিক)</label>
         <input type="text" id="preferredInput" value="${esc(form.preferred)}" placeholder="যেমন: আগামীকাল সকাল ১০টা">
@@ -452,7 +463,7 @@ function renderSubmitted(){
         <p>আপনার অনুরোধ নম্বর: <b>${lastSubmittedId}</b></p>
         <p>আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন। নিচে থেকে অবস্থা দেখতে পারবেন।</p>
         <button class="btn-secondary" id="goTrack" style="width:100%">অনুরোধের অবস্থা দেখুন</button>
-        ${waPopupBlocked ? `<p class="note" style="margin-top:10px;"><a id="notifyAdminFallback" style="color:var(--trust); text-decoration:underline; cursor:pointer;">বার্তাটি ব্রাউজার আটকে দিয়েছে — এখানে চাপুন</a></p>` : ''}
+        ${notifyFailed ? `<p class="note" style="margin-top:10px;"><a id="notifyAdminFallback" style="color:var(--trust); text-decoration:underline; cursor:pointer;">দ্রুত জানাতে এখানে চাপুন, তারপর WhatsApp-এ পাঠান</a></p>` : ''}
       </div>
       <div class="card">
         <p style="margin:0 0 10px;">আমাদের সেবা ভালো লাগলে বন্ধু বা প্রতিবেশীদের জানিয়ে দিন —</p>
@@ -1030,7 +1041,7 @@ function resetHome(){
   if(unsubTrack){ unsubTrack(); unsubTrack = null; }
   if(unsubHelperView){ unsubHelperView(); unsubHelperView = null; }
   view='home';
-  waPopupBlocked = false;
+  notifyFailed = false;
   form = {
     name: customerProfile ? customerProfile.name : '',
     mobile: customerProfile ? customerProfile.mobile : '',
@@ -1058,7 +1069,7 @@ function completeRegistration(){
     alert('দয়া করে নাম, মোবাইল নম্বর এবং ঠিকানা পূরণ করুন।'); return;
   }
   if(form.locationZone === 'other'){
-    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।'); return;
+    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সিউড়ি-র মধ্যে উপলব্ধ।'); return;
   }
   saveCustomerProfile();
   view = 'home'; render();
@@ -1070,15 +1081,8 @@ async function submitRequest(){
     alert('দয়া করে নাম, মোবাইল নম্বর, ঠিকানা এবং কাজের বিবরণ পূরণ করুন।'); return;
   }
   if(form.locationZone === 'other'){
-    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সুরি-এর মধ্যে উপলব্ধ।'); return;
+    alert('দুঃখিত, বর্তমানে আমাদের পরিষেবা শুধুমাত্র সিউড়ি-র মধ্যে উপলব্ধ।'); return;
   }
-  // Open a blank tab RIGHT NOW, synchronously, while this is still part of the
-  // user's tap — browsers allow that. We navigate this same tab to the WhatsApp
-  // link once saving finishes, so it doesn't get treated as a delayed popup.
-  let waWindow = null;
-  try{ waWindow = window.open('', '_blank'); }catch(e){}
-  waPopupBlocked = !waWindow;
-
   const analysis = analyzeRequest(form.text);
   const reqData = {
     name:form.name, mobile:form.mobile, customerType:form.customerType,
@@ -1093,17 +1097,10 @@ async function submitRequest(){
     lastSubmittedId = '#' + docRef.id.slice(-5);
     saveCustomerProfile();
     lastAdminWhatsAppLink = buildAdminNotifyLink(reqData, lastSubmittedId);
-    if(waWindow){
-      try{ waWindow.location.href = lastAdminWhatsAppLink; }
-      catch(e){ waPopupBlocked = true; }
-    } else {
-      // Fallback attempt in case the earlier open() silently failed too
-      try{ window.open(lastAdminWhatsAppLink, '_blank'); waPopupBlocked = false; }
-      catch(e){ waPopupBlocked = true; }
-    }
+    notifyFailed = false;
+    ringAdminBell();
     view='submitted'; render();
   } catch(e){
-    if(waWindow){ try{ waWindow.close(); }catch(err){} }
     alert('দুঃখিত, অনুরোধ পাঠাতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
     if(btn) btn.textContent = 'অনুরোধ পাঠান';
   }

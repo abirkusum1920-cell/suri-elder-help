@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>ঘণ্টা পরীক্ষা</title>
+<style>body{font-family:sans-serif;padding:16px;font-size:18px}button{display:block;width:100%;padding:18px;margin:12px 0;font-size:20px}p{word-break:break-word}</style></head>
+<body>
+<h2>ঘণ্টা পরীক্ষা</h2>
+<p>চারটে বোতাম একটা একটা করে চাপুন।</p>
+<button id="A">A</button><button id="B">B</button><button id="C">C</button><button id="D">D</button>
+<p id="out"></p>
+<script>
+const TOPIC = 'suri-help-order-22667a7248';
+const url = m => 'https://ntfy.sh/' + TOPIC + '/publish?message=' + m + '&t=' + Date.now();
+const log = t => document.getElementById('out').innerHTML += t + '<br>';
+document.getElementById('A').onclick = () => fetch(url('A'))
+  .then(r => log('A: ' + r.status)).catch(e => log('A: ' + e.message));
+document.getElementById('B').onclick = () => fetch(url('B'), {mode:'no-cors'})
+  .then(() => log('B: sent')).catch(e => log('B: ' + e.message));
+document.getElementById('C').onclick = () => { new Image().src = url('C'); log('C: sent'); };
+document.getElementById('D').onclick = () => {
+  const f = document.createElement('iframe'); f.style.display = 'none'; f.src = url('D');
+  document.body.appendChild(f); log('D: sent');
+};
+</script>
+</body></html>

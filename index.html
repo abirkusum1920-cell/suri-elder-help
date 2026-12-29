@@ -233,14 +233,13 @@ function analyzeRequest(text){
 
 const SURI_KEYWORDS = ['সিউড়ি','সুরি','suri','Suri'];
 const ADMIN_CONTACT_NUMBER = '9832899309';
-// ntfy.sh bell for the admin phone. Carries no customer details.
-const NTFY_TOPIC = 'suri-help-order-22667a7248';
+// Order bell for the admin phone. ntfy.sh refuses sends from web pages,
+// so a small Supabase function passes it on. No customer details are sent.
+const BELL_URL = 'https://eoezjturramlisjbbpbz.supabase.co/functions/v1/suri-order-bell';
 
 function ringAdminBell(){
-  // Same plain GET /publish request that was confirmed to work from a customer's phone.
-  const q = new URLSearchParams({ message:'নতুন অর্ডার এসেছে। Admin পেজ খুলে দেখুন।', title:'Suri Elder Help', priority:'5', tags:'bell', click: window.location.origin + window.location.pathname });
   const fail = (why)=>{ notifyFailed = String(why); if(view==='submitted') render(); };
-  fetch('https://ntfy.sh/' + NTFY_TOPIC + '/publish?' + q, { cache:'no-store' })
+  fetch(BELL_URL, { method:'POST', keepalive:true })
     .then(r=>{ if(!r.ok) fail(r.status); }).catch(e=>fail(e && e.message || e));
 }
 

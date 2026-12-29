@@ -167,6 +167,7 @@ def end_card(path):
     d.text((540, 990), "ফোন করুন", font=font(56), fill=GOLD, anchor="ma")
     d.text((540, 1080), "9832899309", font=font(110), fill=WHITE, anchor="ma")
     center(d, 1290, "ফোন নম্বর ও লিংক বায়োতে দেওয়া আছে", font(50), CREAM, W, 900)
+    d.text((540, 1460), "শেয়ার করুন, ফলো করুন", font=font(60), fill=GOLD, anchor="ma")
     d.text((540, 1600), "কর্ণধার: পার্থসারথি দাস", font=font(52), fill=GOLD, anchor="ma")
     im.save(path)
 

@@ -237,10 +237,11 @@ const ADMIN_CONTACT_NUMBER = '9832899309';
 const NTFY_TOPIC = 'suri-help-order-22667a7248';
 
 function ringAdminBell(){
-  const q = new URLSearchParams({ title:'Suri Elder Help', priority:'urgent', tags:'bell', click: window.location.origin + window.location.pathname });
-  const fail = ()=>{ notifyFailed = true; if(view==='submitted') render(); };
-  fetch('https://ntfy.sh/' + NTFY_TOPIC + '?' + q, { method:'POST', body:'নতুন অর্ডার এসেছে। Admin পেজ খুলে দেখুন।', keepalive:true })
-    .then(r=>{ if(!r.ok) fail(); }).catch(fail);
+  // Same plain GET /publish request that was confirmed to work from a customer's phone.
+  const q = new URLSearchParams({ message:'নতুন অর্ডার এসেছে। Admin পেজ খুলে দেখুন।', title:'Suri Elder Help', priority:'5', tags:'bell', click: window.location.origin + window.location.pathname });
+  const fail = (why)=>{ notifyFailed = String(why); if(view==='submitted') render(); };
+  fetch('https://ntfy.sh/' + NTFY_TOPIC + '/publish?' + q, { cache:'no-store' })
+    .then(r=>{ if(!r.ok) fail(r.status); }).catch(e=>fail(e && e.message || e));
 }
 
 function buildAdminNotifyLink(reqData, reqId){
@@ -463,7 +464,7 @@ function renderSubmitted(){
         <p>আপনার অনুরোধ নম্বর: <b>${lastSubmittedId}</b></p>
         <p>আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন। নিচে থেকে অবস্থা দেখতে পারবেন।</p>
         <button class="btn-secondary" id="goTrack" style="width:100%">অনুরোধের অবস্থা দেখুন</button>
-        ${notifyFailed ? `<p class="note" style="margin-top:10px;"><a id="notifyAdminFallback" style="color:var(--trust); text-decoration:underline; cursor:pointer;">দ্রুত জানাতে এখানে চাপুন, তারপর WhatsApp-এ পাঠান</a></p>` : ''}
+        ${notifyFailed ? `<p class="note" style="margin-top:10px;"><a id="notifyAdminFallback" style="color:var(--trust); text-decoration:underline; cursor:pointer;">দ্রুত জানাতে এখানে চাপুন, তারপর WhatsApp-এ পাঠান</a><br><small style="color:#999">কোড: ${esc(notifyFailed)}</small></p>` : ''}
       </div>
       <div class="card">
         <p style="margin:0 0 10px;">আমাদের সেবা ভালো লাগলে বন্ধু বা প্রতিবেশীদের জানিয়ে দিন —</p>

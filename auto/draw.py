@@ -15,6 +15,16 @@ def font(size, bold=True):
     raise RuntimeError("বাংলা ফন্ট পাওয়া যায়নি")
 
 
+def latin(size):
+    """ইংরেজি লেখার ফন্ট — বাংলা ফন্টে (Noto Sans Bengali) ইংরেজি অক্ষর নেই।"""
+    for p in ("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    raise RuntimeError("ইংরেজি ফন্ট পাওয়া যায়নি")
+
+
 def wrap(d, text, f, width):
     lines, cur = [], ""
     for w in text.split():
@@ -132,7 +142,7 @@ def icon(d, kind, cx, cy, s):
 
 def header(d, W):
     d.rectangle([0, 0, W, 190], fill=NAVY)
-    d.text((W / 2, 40), "Suri Elder Help", font=font(70), fill=CREAM, anchor="ma")
+    d.text((W / 2, 40), "Suri Elder Help", font=latin(70), fill=CREAM, anchor="ma")
     d.text((W / 2, 130), "সিউড়ির বয়স্ক মানুষদের পাশে", font=font(34, False), fill=GOLD, anchor="ma")
 
 
@@ -153,7 +163,7 @@ def end_card(path):
     im = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(im)
     house(d, 540, 500, 250, fill=CREAM)
-    d.text((540, 800), "Suri Elder Help", font=font(96), fill=CREAM, anchor="ma")
+    d.text((540, 800), "Suri Elder Help", font=latin(90), fill=CREAM, anchor="ma")
     d.text((540, 990), "ফোন করুন", font=font(56), fill=GOLD, anchor="ma")
     d.text((540, 1080), "9832899309", font=font(110), fill=WHITE, anchor="ma")
     center(d, 1290, "ফোন নম্বর ও লিংক বায়োতে দেওয়া আছে", font(50), CREAM, W, 900)

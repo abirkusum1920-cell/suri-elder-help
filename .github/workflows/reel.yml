@@ -1,0 +1,46 @@
+name: "🎬 রোজ সন্ধ্যা ৭টার রিল"
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+    - cron: "47 12 * * *"
+    - cron: "17 14 * * *"
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: suri-reel
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow requests
+      - name: তৈরি ও পোস্ট
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: cd auto && python -u run.py reel
+      - name: হিসাব রাখা
+        run: |
+          [ -f auto/state.json ] || exit 0
+          cp auto/state.json /tmp/new.json
+          rm -f auto/state.json; git checkout -q -- .; git pull -q
+          python3 -c "import json,os;p='auto/state.json';a=json.load(open(p)) if os.path.exists(p) else {};b=json.load(open('/tmp/new.json'));[a.__setitem__(k,max(v,a.get(k,''))) for k,v in b.items()];json.dump(a,open(p,'w'))"
+          git config user.name suri-bot
+          git config user.email suri-bot@users.noreply.github.com
+          git add auto/state.json
+          git commit -qm "পোস্টের হিসাব" || exit 0
+          git push -q || { git pull -q --rebase && git push -q; }

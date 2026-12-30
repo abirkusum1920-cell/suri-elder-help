@@ -209,6 +209,12 @@ def main():
     if scheduled and state.get(kind) == today:
         print("আজকেরটা আগেই হয়ে গেছে")
         return
+    h, m = TARGET[kind]
+    target = now_ist().replace(hour=h, minute=m, second=0, microsecond=0)
+    # GitHub কয়েক ঘণ্টা দেরিতেও ডাকে। সময়ের অনেক আগে ডাক এলে বসে থাকা নয় — পরের ডাকে হবে।
+    if scheduled and (target - now_ist()).total_seconds() > 150 * 60:
+        print("পোস্টের সময় এখনো অনেক দূরে — পরের ডাকে হবে")
+        return
     OUT.mkdir(exist_ok=True)
     _, title, service, scenes = story(kind)
     text = caption(kind, title, service)
@@ -222,14 +228,15 @@ def main():
         print("তৈরি:", media)
         return
     if scheduled:  # সময়ের আগে ডাক পড়লে সময় পর্যন্ত অপেক্ষা
-        h, m = TARGET[kind]
-        wait = (now_ist().replace(hour=h, minute=m, second=0) - now_ist()).total_seconds()
+        wait = (target - now_ist()).total_seconds()
         if wait > 0:
             print(f"{int(wait / 60)} মিনিট অপেক্ষা")
             time.sleep(wait)
     pid = post_reel(media, text) if kind == "reel" else post_photo(media, text)
-    state[kind] = today
-    STATE.write_text(json.dumps(state))
+    # রাতে বা ভোরে হাতে চালালে সেদিনের নির্ধারিত পোস্ট যেন বাদ না যায়
+    if scheduled or now_ist().hour >= {"photo": 6, "reel": 12}[kind]:
+        state[kind] = today
+        STATE.write_text(json.dumps(state))
     print("✅ পোস্ট হয়েছে:", pid)
 
 

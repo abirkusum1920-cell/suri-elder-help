@@ -2,17 +2,14 @@ name: "🎬 রোজ সন্ধ্যা ৭টার রিল"
 
 on:
   schedule:
-    - cron: "17 11 * * *"
-    - cron: "47 12 * * *"
-    - cron: "17 14 * * *"
-    - cron: "17 15 * * *"
+    - cron: "7,22,37,52 11-18 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: suri-reel
+  group: suri-reel-2
 
 jobs:
   post:

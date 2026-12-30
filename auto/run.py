@@ -36,8 +36,8 @@ def now_ist():
     return datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
 
 
-def story(kind):
-    n = now_ist().date().toordinal()
+def story(kind, day):
+    n = day.toordinal()
     return STORIES[(n + (3 if kind == "photo" else 0)) % len(STORIES)]
 
 
@@ -175,23 +175,45 @@ def page():
     return me["id"], raw
 
 
-def post_photo(image, text):
+def slot(kind, day):
+    h, m = TARGET[kind]
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    return datetime.datetime(day.year, day.month, day.day, h, m, tzinfo=ist)
+
+
+def next_day(kind, done, now):
+    """আজ বা কাল — যেদিনেরটা এখনো জমা পড়েনি। দুটোই হয়ে থাকলে None।"""
+    today = (now + datetime.timedelta(hours=5, minutes=30)).date()
+    for day in (today, today + datetime.timedelta(days=1)):
+        if day.isoformat() > done:
+            return day
+    return None
+
+
+def post_photo(image, text, when=None):
+    """when দিলে Facebook ওই সময়ে নিজে ছাড়বে।"""
     pid, tok = page()
+    data = {"caption": text, "access_token": tok}
+    if when:
+        data.update(published="false", scheduled_publish_time=int(when.timestamp()),
+                    unpublished_content_type="SCHEDULED")
     with open(image, "rb") as f:
-        return ok(requests.post(f"{GRAPH}/{pid}/photos", timeout=300, data={"caption": text, "access_token": tok},
+        return ok(requests.post(f"{GRAPH}/{pid}/photos", timeout=300, data=data,
                                 files={"source": f}), "ছবি পোস্ট")["id"]
 
 
-def post_reel(video, text):
+def post_reel(video, text, when=None):
     pid, tok = page()
     start = ok(requests.post(f"{GRAPH}/{pid}/video_reels", timeout=60,
                              data={"upload_phase": "start", "access_token": tok}), "রিল শুরু")
     with open(video, "rb") as f:
         ok(requests.post(start["upload_url"], data=f, timeout=900, headers={
             "Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(video.stat().st_size)}), "রিল আপলোড")
-    ok(requests.post(f"{GRAPH}/{pid}/video_reels", timeout=120, data={
-        "upload_phase": "finish", "video_id": start["video_id"], "video_state": "PUBLISHED",
-        "description": text, "access_token": tok}), "রিল প্রকাশ")
+    data = {"upload_phase": "finish", "video_id": start["video_id"], "video_state": "PUBLISHED",
+            "description": text, "access_token": tok}
+    if when:
+        data.update(video_state="SCHEDULED", scheduled_publish_time=int(when.timestamp()))
+    ok(requests.post(f"{GRAPH}/{pid}/video_reels", timeout=120, data=data), "রিল প্রকাশ")
     return start["video_id"]
 
 
@@ -206,38 +228,35 @@ def main():
         if missing:
             print("চাবি এখনো বসানো হয়নি:", ", ".join(missing))
             sys.exit(0 if scheduled else 1)
-    if scheduled and state.get(kind) == today:
-        print("আজকেরটা আগেই হয়ে গেছে")
-        return
-    h, m = TARGET[kind]
-    target = now_ist().replace(hour=h, minute=m, second=0, microsecond=0)
-    # GitHub কয়েক ঘণ্টা দেরিতেও ডাকে। সময়ের অনেক আগে ডাক এলে বসে থাকা নয় — পরের ডাকে হবে।
-    if scheduled and (target - now_ist()).total_seconds() > 150 * 60:
-        print("পোস্টের সময় এখনো অনেক দূরে — পরের ডাকে হবে")
-        return
+    now = datetime.datetime.now(datetime.timezone.utc)
+    day, when = now_ist().date(), None
+    if scheduled:
+        day = next_day(kind, state.get(kind, ""), now)
+        if day is None:
+            print("আজ আর কালেরটা আগেই জমা আছে")
+            return
+        # ১৫ মিনিটের বেশি বাকি থাকলে Facebook-এ সময় দিয়ে জমা, নইলে এখনই পোস্ট
+        if slot(kind, day) - now > datetime.timedelta(minutes=15):
+            when = slot(kind, day)
     OUT.mkdir(exist_ok=True)
-    _, title, service, scenes = story(kind)
+    _, title, service, scenes = story(kind, day)
     text = caption(kind, title, service)
     if kind == "photo":
         media = OUT / "post.png"
-        draw.post_image(story(kind)[0], title, service, media)
+        draw.post_image(story(kind, day)[0], title, service, media)
     else:
         media = make_reel(scenes, silent="--silent" in sys.argv)
     (OUT / "caption.txt").write_text(text, encoding="utf-8")
     if dry:
         print("তৈরি:", media)
         return
-    if scheduled:  # সময়ের আগে ডাক পড়লে সময় পর্যন্ত অপেক্ষা
-        wait = (target - now_ist()).total_seconds()
-        if wait > 0:
-            print(f"{int(wait / 60)} মিনিট অপেক্ষা")
-            time.sleep(wait)
-    pid = post_reel(media, text) if kind == "reel" else post_photo(media, text)
+    post = post_reel if kind == "reel" else post_photo
+    pid = post(media, text, when)
     # রাতে বা ভোরে হাতে চালালে সেদিনের নির্ধারিত পোস্ট যেন বাদ না যায়
     if scheduled or now_ist().hour >= {"photo": 6, "reel": 12}[kind]:
-        state[kind] = today
+        state[kind] = max(day.isoformat(), state.get(kind, ""))
         STATE.write_text(json.dumps(state))
-    print("✅ পোস্ট হয়েছে:", pid)
+    print("✅ জমা হলো, ছাড়বে:" if when else "✅ পোস্ট হয়েছে:", when or "", pid)
 
 
 if __name__ == "__main__":

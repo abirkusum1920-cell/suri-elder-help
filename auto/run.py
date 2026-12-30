@@ -24,6 +24,8 @@ PAGE_NAME = "Suri Elder Help"
 GRAPH = "https://graph.facebook.com/v21.0"
 VOICE = "Charon"
 TARGET = {"photo": (9, 0), "reel": (19, 0)}   # ভারতের সময়
+ALL_LINE = ("শুধু এই একটা কাজ নয়। বাজার, ওষুধ, খাবার জল, বিল জমা, ডাক্তার দেখাতে সঙ্গে যাওয়া, "
+            "বা ঘরের অন্য যেকোনো দরকারি কাজে সিউড়ি এল্ডার হেল্পকে ডাকতে পারেন।")
 END_LINE = ("ফোন নম্বর আর লিংক বায়োতে দেওয়া আছে। "
             "বিষয়টি কিন্তু অতি গুরুত্বপূর্ণ। তাই আপনার প্রতিবেশী ও আত্মীয়-স্বজন সকলকে জানিয়ে দিন। "
             "শেয়ার করুন। আর সঙ্গে থাকতে ফলো করুন। "
@@ -45,7 +47,8 @@ def caption(kind, title, service):
             "Suri Elder Help, সিউড়ি\nকর্ণধার: পার্থসারথি দাস\n\n#সিউড়ি #বীরভূম #SuriElderHelp")
     if kind == "reel":
         head = f"{title}\nফোন নম্বর ও লিংক বায়োতে দেওয়া আছে।\n\n{service}"
-    return f"{head}\n\n{tail}"
+    every = "বাজার, ওষুধ, খাবার জল, বিল জমা, ডাক্তার দেখাতে সঙ্গে যাওয়া বা অন্য যেকোনো দরকারি কাজে ডাকুন।"
+    return f"{head}\n\n{every}\n\n{tail}"
 
 
 def run(*args):
@@ -109,7 +112,7 @@ def cut_points(audio, texts):
 
 def make_reel(scenes, silent=False):
     OUT.mkdir(exist_ok=True)
-    texts = [c for _, c in scenes] + [END_LINE]
+    texts = [c for _, c in scenes] + [ALL_LINE, END_LINE]
     voice = OUT / "voice.wav"
     if silent:  # পরীক্ষার জন্য, কণ্ঠ ছাড়া
         run("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", sum(map(len, texts)) / 13, voice)
@@ -124,6 +127,8 @@ def make_reel(scenes, silent=False):
         img, clip = OUT / f"s{i}.png", OUT / f"c{i}.mp4"
         if i < len(scenes):
             draw.scene(scenes[i][0], scenes[i][1], img)
+        elif i == len(scenes):
+            draw.services_card(img)
         else:
             draw.end_card(img)
         sec = cuts[i + 1] - cuts[i]

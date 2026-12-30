@@ -158,6 +158,27 @@ def scene(kind, caption, path):
     im.save(path)
 
 
+SERVICES = [("bag", "বাজার"), ("medicine", "ওষুধ"), ("water", "খাবার জল"),
+            ("bill", "বিল জমা"), ("hospital", "ডাক্তার দেখানো"), ("home", "অন্য দরকারি কাজ")]
+
+
+def services_card(path):
+    """সব কাজ একসাথে — যাতে কেউ না ভাবে শুধু একটা কাজ হয়।"""
+    W, H = 1080, 1920
+    im = Image.new("RGB", (W, H), CREAM)
+    d = ImageDraw.Draw(im)
+    header(d, W)
+    center(d, 260, "শুধু একটা কাজ নয়", font(72), RUST, W)
+    for i, (kind, label) in enumerate(SERVICES):
+        cx, cy = 290 + (i % 2) * 500, 580 + (i // 2) * 390
+        d.ellipse([cx - 140, cy - 140, cx + 140, cy + 140], fill="#F0E4CC")
+        icon(d, kind, cx, cy, 100)
+        d.text((cx, cy + 160), label, font=font(46), fill=NAVY, anchor="ma")
+    center(d, 1650, "ঘরের যেকোনো দরকারি কাজে ডাকুন", font(48), NAVY, W)
+    d.text((540, 1780), "কর্ণধার: পার্থসারথি দাস", font=font(38), fill=RUST, anchor="ma")
+    im.save(path)
+
+
 def end_card(path):
     W, H = 1080, 1920
     im = Image.new("RGB", (W, H), NAVY)
@@ -178,9 +199,11 @@ def post_image(kind, title, service, path):
     d = ImageDraw.Draw(im)
     header(d, W)
     y = center(d, 230, title, font(62), RUST, W, 980, 1.35)
-    d.ellipse([290, 410, 790, 910], fill="#F0E4CC")
-    icon(d, kind, 540, 660, 190)
-    center(d, 940, service, font(42, False), NAVY, W, 940, 1.4)
+    d.ellipse([360, 420, 720, 780], fill="#F0E4CC")
+    icon(d, kind, 540, 600, 135)
+    center(d, 805, service, font(40, False), NAVY, W, 940, 1.4)
+    d.text((540, 960), "বাজার, ওষুধ, খাবার জল, বিল জমা,", font=font(40), fill=RUST, anchor="ma")
+    d.text((540, 1022), "ডাক্তার দেখানো ও অন্য দরকারি কাজ", font=font(40), fill=RUST, anchor="ma")
     d.rectangle([0, 1100, W, H], fill=NAVY)
     d.text((540, 1125), "ফোন: 9832899309", font=font(64), fill=WHITE, anchor="ma")
     d.text((540, 1215), "কাজ শুরুর আগে খরচ জানিয়ে দেওয়া হয়", font=font(32, False), fill=CREAM, anchor="ma")
